@@ -1,0 +1,7 @@
+2026/05/07-11:06:09.454 69f1 Reusing MANIFEST /Users/chriss/BID/VeR2-main copy/chrome_profiles/Profile_AUT002/Default/IndexedDB/https_tanesw.tra.go.tz_0.indexeddb.leveldb/MANIFEST-000001
+2026/05/07-11:06:09.454 69f1 Recovering log #3
+2026/05/07-11:06:09.457 69f1 Reusing old log /Users/chriss/BID/VeR2-main copy/chrome_profiles/Profile_AUT002/Default/IndexedDB/https_tanesw.tra.go.tz_0.indexeddb.leveldb/000003.log 
+2026/05/07-11:06:17.513 69f3 Level-0 table #5: started
+2026/05/07-11:06:17.517 69f3 Level-0 table #5: 846348 bytes OK
+2026/05/07-11:06:17.519 69f3 Delete type=0 #3
+2026/05/07-11:06:17.521 69f3 Manual compaction at level-0 from (begin) .. (end); will stop at (end)

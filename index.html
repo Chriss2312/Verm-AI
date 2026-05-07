@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeR3 | Browser Control</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep:      #08090c;
+      --bg-surface:   #0e1015;
+      --bg-card:      #13161c;
+      --bg-elevated:  #1a1d25;
+      --border:       #1e2229;
+      --border-focus: #2d3340;
+      --text-primary: #e8ecf1;
+      --text-secondary: #7c8493;
+      --text-muted:   #4a5060;
+      --accent:       #3b82f6;
+      --accent-dim:   #2563eb;
+      --green:        #22c55e;
+      --green-dim:    #16a34a;
+      --red:          #ef4444;
+      --red-dim:      #dc2626;
+      --amber:        #f59e0b;
+      --orange:       #f97316;
+      --purple:       #8b5cf6;
+      --font-body:    'Outfit', -apple-system, sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+      --radius:       10px;
+      --radius-sm:    6px;
+      --shadow:       0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 24px 16px 48px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Brand header ── */
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 4px;
+    }
+    .brand-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 18px;
+      box-shadow: 0 0 20px rgba(59,130,246,0.25);
+    }
+    .brand h1 {
+      font-size: 22px; font-weight: 700;
+      background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -0.3px;
+    }
+    .brand-tag {
+      font-size: 10px; font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: -8px;
+    }
+
+    /* ── Panel (shared card style) ── */
+    .panel {
+      width: min(780px, 94vw);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-label {
+      font-size: 10px; font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    /* ── Network grid ── */
+    .net-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 600px) { .net-grid { grid-template-columns: repeat(2, 1fr); } }
+    .net-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .nc-label { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .nc-value { font-size: 14px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+    .nc-sub   { font-size: 10px; color: var(--text-muted); }
+
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--text-muted);
+    }
+    .dot.green  { background: var(--green); box-shadow: 0 0 6px rgba(34,197,94,0.4); }
+    .dot.red    { background: var(--red); box-shadow: 0 0 6px rgba(239,68,68,0.3); }
+    .dot.amber  { background: var(--amber); }
+
+    .strength-bars { display: flex; gap: 2px; align-items: flex-end; height: 14px; margin-top: 4px; }
+    .sbar { width: 6px; border-radius: 2px 2px 0 0; background: var(--border); transition: background 0.3s; }
+    .sbar.h1{height:4px} .sbar.h2{height:6px} .sbar.h3{height:8px} .sbar.h4{height:11px} .sbar.h5{height:14px}
+    .sbar.lit.fast{background:var(--green)} .sbar.lit.ok{background:var(--amber)} .sbar.lit.slow{background:var(--red)}
+
+    .nc-note { font-size: 10px; margin-top: 2px; line-height: 1.3; }
+    .nc-note.good { color: var(--green); }
+    .nc-note.warn { color: var(--red); }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      justify-content: center;
+      width: min(780px, 94vw);
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none; border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex; align-items: center; gap: 5px;
+      letter-spacing: -0.1px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; filter: none; transform: none; }
+
+    .btn-green   { background: var(--green-dim); color: #fff; }
+    .btn-blue    { background: var(--accent-dim); color: #fff; }
+    .btn-red     { background: var(--red-dim); color: #fff; }
+    .btn-neutral { background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border); }
+    .btn-orange  { background: #c2410c; color: #fff; }
+    .btn-purple  { background: #7c3aed; color: #fff; }
+
+    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 5px; }
+
+    /* ── Terminal ── */
+    #terminal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: min(780px, 94vw);
+      height: 260px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      box-shadow: var(--shadow);
+      scroll-behavior: smooth;
+    }
+    .log { margin: 2px 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.5; }
+    .success { color: var(--green); }
+    .error   { color: var(--red); }
+    .info    { color: var(--text-primary); }
+    .dim     { color: var(--text-muted); }
+
+    /* ── Loop controls bar ── */
+    #loopBar {
+      display: none;
+      width: min(780px, 94vw);
+      gap: 8px; flex-wrap: wrap; align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+    #loopBar .bar-label {
+      font-size: 10px; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.06em;
+      margin-right: auto;
+    }
+    .boost-countdown {
+      font-family: var(--font-mono);
+      font-size: 14px; font-weight: 700;
+      color: var(--red);
+      min-width: 28px;
+      display: none;
+    }
+    .boost-countdown.active { display: inline-block; }
+
+    /* ── Relay status ── */
+    .relay-badge {
+      font-size: 10px; font-weight: 600;
+      padding: 3px 8px; border-radius: 20px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      display: none;
+    }
+    .relay-badge.active {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(124,58,237,0.15);
+      color: var(--purple);
+      border: 1px solid rgba(124,58,237,0.3);
+    }
+
+    /* ── Mini terminals ── */
+    .mini-container {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      width: min(780px, 94vw);
+    }
+    .mini-terminal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      width: 240px; height: 275px;
+      display: flex; flex-direction: column; gap: 6px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s;
+    }
+    .mini-terminal:hover { border-color: var(--border-focus); }
+    .mini-header  { display: flex; justify-content: space-between; align-items: center; }
+    .mini-session { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent); }
+    .mini-log {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      flex: 1; overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 10.5px; color: var(--text-secondary);
+      scroll-behavior: smooth;
+      line-height: 1.5;
+    }
+    .mini-controls { display: flex; gap: 4px; align-items: center; }
+    .mini-checkbox {
+      width: 14px; height: 14px; cursor: pointer;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ── Inline UI ── */
+    .inline-ui {
+      display: flex; gap: 6px; flex-wrap: wrap;
+      margin: 6px 0; padding: 4px 0; align-items: center;
+    }
+    .inline-ui input {
+      padding: 5px 8px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text-primary); font-family: var(--font-mono);
+      font-size: 12px; width: 60px; text-align: center;
+      outline: none; transition: border-color 0.2s;
+    }
+    .inline-ui input:focus { border-color: var(--accent); }
+    .inline-ui .prefix { font-family: var(--font-mono); font-weight: 700; color: var(--accent); font-size: 13px; line-height: 30px; }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      z-index: 9999;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 24px;
+      border-radius: 14px;
+      width: 340px;
+      box-shadow: 0 16px 64px rgba(0,0,0,0.6);
+    }
+    .modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 14px; color: var(--text-primary); }
+    .modal-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.5; }
+    .modal input[type="number"], .modal select {
+      width: 100%; padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-mono); font-size: 13px;
+      outline: none; transition: border-color 0.2s;
+    }
+    .modal input:focus, .modal select:focus { border-color: var(--accent); }
+    .modal .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+    .modal label { font-size: 12px; font-weight: 600; color: var(--text-secondary); display: block; margin: 10px 0 4px; }
+
+    /* ── Animations ── */
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+    .pulse { animation: pulse 1.5s ease-in-out infinite; }
+
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+  </style>
+</head>
+<body>
+
+  <!-- Brand -->
+  <div class="brand">
+    <div class="brand-icon">⚡</div>
+    <h1>VeR3</h1>
+  </div>
+  <div class="brand-tag">Browser Automation Engine</div>
+
+  <!-- Network Panel -->
+  <div class="panel" id="netPanel">
+    <div class="panel-label">Network Status</div>
+    <div class="net-grid">
+      <div class="net-card">
+        <span class="nc-label">Internet</span>
+        <span class="nc-value"><span class="dot" id="dot-internet"></span><span id="net-internet-text">—</span></span>
+        <span class="nc-sub" id="net-internet-sub">checking...</span>
+      </div>
+      <div class="net-card">
+        <span class="nc-label">Backend</span>
+        <span class="nc-value"><span class="dot" id="dot-flask"></span><span id="net-flask-text">—</span></span>
+        <span class="nc-sub" id="net-flask-sub">port 5050</span>
+      </div>
+      <div class="net-card">
+        <span class="nc-label">Strength</span>
+        <span class="nc-value" id="net-strength">—</span>
+        <div class="strength-bars">
+          <div class="sbar h1" id="sb1"></div>
+          <div class="sbar h2" id="sb2"></div>
+          <div class="sbar h3" id="sb3"></div>
+          <div class="sbar h4" id="sb4"></div>
+          <div class="sbar h5" id="sb5"></div>
+        </div>
+        <div id="net-strength-note" class="nc-note nc-sub"></div>
+      </div>
+      <div class="net-card">
+        <span class="nc-label">Sessions</span>
+        <span class="nc-value" id="net-sessions">0</span>
+        <span class="nc-sub" id="net-sessions-sub">active profiles</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="btn-row">
+    <button class="btn btn-green"   id="startBtn"    onclick="cmdStart()">▶ Start</button>
+    <button class="btn btn-blue"    id="triggerBtn"   onclick="sendTrigger('lets read')" disabled>⚙ Trigger</button>
+    <button class="btn btn-neutral" id="createTabsBtn" onclick="openTabsModal()" disabled>＋ Tabs</button>
+    <button class="btn btn-neutral" id="printBtn"     onclick="cmdPrint()" disabled>⎙ Print</button>
+    <button class="btn btn-red"     id="stopBtn"      onclick="cmdStop()">■ Stop</button>
+  </div>
+
+  <!-- Terminal -->
+  <div id="terminal"></div>
+
+  <!-- Loop Controls Bar -->
+  <div id="loopBar">
+    <span class="bar-label">Loop Controls</span>
+    <span class="relay-badge" id="relayBadge">● Relay</span>
+    <button class="btn btn-green btn-sm"  id="startAllBtn" onclick="startAllLoops()">▶ All</button>
+    <button class="btn btn-red btn-sm"    id="stopAllBtn"  onclick="stopAllLoops()">■ All</button>
+    <button class="btn btn-orange btn-sm" id="syncBoostBtn" onclick="triggerSyncBoost()" disabled>⚡ Boost</button>
+    <button class="btn btn-purple btn-sm" id="relayBtn"     onclick="toggleRelay()">↻ Relay ON</button>
+    <span class="boost-countdown" id="boostCountdown"></span>
+  </div>
+
+  <!-- Mini Terminals -->
+  <div id="miniTerminals" class="mini-container"></div>
+
+  <!-- Create Tabs Modal -->
+  <div id="tabsModal" class="modal-overlay">
+    <div class="modal fade-in">
+      <h3>Create Tabs</h3>
+      <div class="modal-desc">Open independent Chrome profiles in parallel.</div>
+      <input id="tabsInput" type="number" min="1" max="30" placeholder="Number of tabs" />
+      <div class="modal-btns">
+        <button class="btn btn-neutral" onclick="closeModal('tabsModal')">Cancel</button>
+        <button class="btn btn-green" onclick="confirmCreateTabs()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Relay Modal -->
+  <div id="relayModal" class="modal-overlay">
+    <div class="modal fade-in">
+      <h3>↻ Relay Setup</h3>
+      <div class="modal-desc">Relay repeats actions across your sessions automatically. Pick a style, set the speed, and turn it on.</div>
+      <label>Style</label>
+      <select id="relayPattern">
+        <option value="round_robin">One by One — fires each session in order, then loops back</option>
+        <option value="cascade">Wave — starts each session with a slight delay after the last</option>
+        <option value="burst">All at Once — fires every session together, then waits and repeats</option>
+      </select>
+      <label>Speed (ms gap between actions)</label>
+      <input id="relayInterval" type="number" min="10" max="5000" value="200" />
+      <label>Repeat count (0 = keep going until stopped)</label>
+      <input id="relayCycles" type="number" min="0" max="9999" value="0" />
+      <div class="modal-btns">
+        <button class="btn btn-neutral" onclick="closeModal('relayModal')">Cancel</button>
+        <button class="btn btn-purple" onclick="confirmRelayOn()">Set Relay ON</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ══════════════════════════════════════════════════════════
+       STATE & CONSTANTS
+    ══════════════════════════════════════════════════════════ */
+    const API_PORT = "5050";
+    const API  = `http://127.0.0.1:${API_PORT}`;
+    const term = document.getElementById("terminal");
+    const MAX_TERM_LINES = 250;
+
+    let activeSessions = 0;
+    const miniPollers = {};
+    let boostTimer = null;
+
+    /* ══════════════════════════════════════════════════════════
+       NETWORK PANEL
+    ══════════════════════════════════════════════════════════ */
+
+    function strengthFromMs(ms) {
+      if (ms < 50)  return { level:5, label:"Excellent", tier:"fast", note:"Optimal for VeR3" };
+      if (ms < 100) return { level:4, label:"Fast",      tier:"fast", note:"Good responsiveness" };
+      if (ms < 200) return { level:3, label:"OK",        tier:"ok",   note:"Minor delays possible" };
+      if (ms < 400) return { level:2, label:"Slow",      tier:"ok",   note:"May miss cycles" };
+      return               { level:1, label:"Poor",      tier:"slow", note:"Close some tabs" };
+    }
+
+    function updateStrength(ms) {
+      const s = strengthFromMs(ms);
+      document.getElementById("net-strength").textContent = s.label;
+      for (let i = 1; i <= 5; i++) {
+        const bar = document.getElementById("sb" + i);
+        bar.className = `sbar h${i}` + (i <= s.level ? ` lit ${s.tier}` : "");
+      }
+      const note = document.getElementById("net-strength-note");
+      note.textContent = s.note;
+      note.className = `nc-note ${s.tier === "fast" ? "good" : "warn"}`;
+    }
+
+    async function checkInternet() {
+      const start = performance.now();
+      try {
+        await fetch("https://www.google.com/favicon.ico", { mode: "no-cors", cache: "no-store" });
+        const ms = Math.round(performance.now() - start);
+        document.getElementById("dot-internet").className = "dot green";
+        document.getElementById("net-internet-text").textContent = "Online";
+        document.getElementById("net-internet-sub").textContent = `${ms}ms`;
+      } catch {
+        document.getElementById("dot-internet").className = "dot red";
+        document.getElementById("net-internet-text").textContent = "Offline";
+        document.getElementById("net-internet-sub").textContent = "no connection";
+      }
+    }
+
+    async function checkNetwork() {
+      checkInternet();
+      const start = performance.now();
+      try {
+        const res = await fetch(`${API}/status`);
+        const ms = Math.round(performance.now() - start);
+        const data = await res.json();
+
+        document.getElementById("dot-flask").className = "dot green";
+        document.getElementById("net-flask-text").textContent = "Online";
+        document.getElementById("net-flask-sub").textContent = `${ms}ms`;
+        updateStrength(ms);
+
+        const sc = data.session_count ?? 0;
+        document.getElementById("net-sessions").textContent = sc;
+        document.getElementById("net-sessions-sub").textContent = sc === 1 ? "active profile" : "active profiles";
+
+        activeSessions = sc;
+        syncButtons();
+
+        // Update relay badge + button state from backend
+        if (data.relay && data.relay.running) {
+          const label = patternLabels[data.relay.pattern] || data.relay.pattern;
+          const badge = document.getElementById("relayBadge");
+          badge.textContent = `● ${label} (${data.relay.cycle})`;
+          badge.classList.add("active");
+          if (!relayActive) { relayActive = true; updateRelayBtn(); }
+        } else {
+          document.getElementById("relayBadge").classList.remove("active");
+          if (relayActive) { relayActive = false; updateRelayBtn(); }
+        }
+      } catch {
+        document.getElementById("dot-flask").className = "dot red";
+        document.getElementById("net-flask-text").textContent = "Offline";
+        document.getElementById("net-flask-sub").textContent = `can't reach :${API_PORT}`;
+        updateStrength(999);
+      }
+    }
+
+    checkNetwork();
+    setInterval(checkNetwork, 3500);
+
+    /* ══════════════════════════════════════════════════════════
+       BUTTON STATE
+    ══════════════════════════════════════════════════════════ */
+    function syncButtons() {
+      const has = activeSessions > 0;
+      document.getElementById("startBtn").disabled = has;
+      document.getElementById("triggerBtn").disabled = !has;
+      document.getElementById("createTabsBtn").disabled = !has;
+      document.getElementById("printBtn").disabled = !has;
+      updateBoostBtn();
+    }
+
+    function applySessionData(data) {
+      if (data.remaining_sessions !== undefined) {
+        activeSessions = data.remaining_sessions;
+      } else if (data.session_ids && Array.isArray(data.session_ids)) {
+        activeSessions += data.session_ids.length;
+      } else if (data.session_id && data.status === "success") {
+        activeSessions = Math.max(1, activeSessions);
+      } else if (data.message && data.message.toLowerCase().includes("all sessions closed")) {
+        activeSessions = 0;
+      }
+      syncButtons();
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       TERMINAL
+    ══════════════════════════════════════════════════════════ */
+    function log(msg, type = "info") {
+      const div = document.createElement("div");
+      div.className = `log ${type}`;
+      const t = new Date().toLocaleTimeString();
+      div.textContent = `[${t}] ${msg}`;
+      term.appendChild(div);
+      while (term.children.length > MAX_TERM_LINES) term.removeChild(term.firstChild);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function logJSON(data, type) { log(JSON.stringify(data, null, 2), type); }
+
+    /* ══════════════════════════════════════════════════════════
+       API
+    ══════════════════════════════════════════════════════════ */
+    async function post(endpoint, body = {}) {
+      const res = await fetch(`${API}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      return res.json();
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       COMMANDS
+    ══════════════════════════════════════════════════════════ */
+    async function cmdStart() {
+      log("> Starting browser...");
+      try {
+        const data = await post("/start");
+        applySessionData(data);
+        if (data.status === "pending" && data.message.includes("Do you see it?")) {
+          log(data.message, "info");
+          renderConfirmButtons();
+        } else {
+          logJSON(data, data.status === "success" ? "success" : "error");
+        }
+      } catch (e) { log(`Error: ${e.message}`, "error"); }
+    }
+
+    async function cmdStop() {
+      log("> Stop command...");
+      try {
+        const data = await post("/stop");
+        applySessionData(data);
+        if (data.status === "pending" && data.options) {
+          log("Choose:", "info");
+          renderStopOptions(data.options);
+        } else {
+          logJSON(data, data.status === "success" ? "success" : "error");
+        }
+      } catch (e) { log(`Error: ${e.message}`, "error"); }
+    }
+
+    async function cmdPrint() {
+      const btn = document.getElementById("printBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Building...";
+      log("> Printing — navigating all sessions to results...", "info");
+      try {
+        const data = await post("/print_results");
+        log(data.status === "success" ? `✓ ${data.message}` : `✗ ${data.message || "Error"}`,
+            data.status === "success" ? "success" : "error");
+        if (data.status === "success") log("Check the app folder for the PDF.", "dim");
+      } catch (e) { log("Error: " + e.message, "error"); }
+      finally { btn.textContent = "⎙ Print"; syncButtons(); }
+    }
+
+    /* ── Confirm visibility ── */
+    function renderConfirmButtons() {
+      const row = document.createElement("div");
+      row.className = "inline-ui fade-in";
+      ["YES", "NO"].forEach(label => {
+        const btn = document.createElement("button");
+        btn.textContent = label;
+        btn.className = `btn btn-sm ${label === "YES" ? "btn-green" : "btn-red"}`;
+        btn.onclick = async () => {
+          row.remove();
+          log(`> Confirming: ${label}`);
+          try {
+            const data = await post("/confirm", { visible: label === "YES" ? "y" : "n" });
+            applySessionData(data);
+            logJSON(data, data.status === "success" ? "success" : "error");
+            if (data.status === "pending") renderConfirmButtons();
+          } catch (e) { log(`Error: ${e.message}`, "error"); }
+        };
+        row.appendChild(btn);
+      });
+      term.appendChild(row);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    /* ── Stop options ── */
+    function renderStopOptions(options) {
+      const row = document.createElement("div");
+      row.className = "inline-ui fade-in";
+      if (options.includes("close_all")) {
+        const btn = document.createElement("button");
+        btn.textContent = "Close All";
+        btn.className = "btn btn-sm btn-red";
+        btn.onclick = () => { row.remove(); doCloseAction("close_all"); };
+        row.appendChild(btn);
+      }
+      if (options.includes("close_specific")) {
+        const btn = document.createElement("button");
+        btn.textContent = "Close Specific";
+        btn.className = "btn btn-sm btn-blue";
+        btn.onclick = () => { row.remove(); renderSessionInput("close_specific"); };
+        row.appendChild(btn);
+      }
+      term.appendChild(row);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    async function doCloseAction(action, session_id = null) {
+      log(`> ${action}${session_id ? ` (${session_id})` : ""}...`);
+      try {
+        const data = await post(`/${action}`, { session_id });
+        applySessionData(data);
+        logJSON(data, data.status === "success" ? "success" : "error");
+        if (action === "close_all" || (action === "close_specific" && activeSessions === 0)) {
+          removeAllMiniTerminals();
+        }
+      } catch (e) { log(`Error: ${e.message}`, "error"); }
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       TRIGGER / EVENT FLOW
+    ══════════════════════════════════════════════════════════ */
+    async function sendTrigger(event, choice = null, session_id = null) {
+      if (event === "lets read" && choice && choice.toLowerCase() === "read name" && !session_id) {
+        renderSessionInput(event, choice);
+        return;
+      }
+      log(`> Trigger '${event}'${choice ? ` › ${choice}` : ""}...`);
+      try {
+        const data = await post("/trigger", { command: event, choice, session_id });
+        applySessionData(data);
+
+        if (data.status === "pending") {
+          if (data.message) log(data.message, "info");
+          if (data.choices) renderChoiceButtons(data.choices, event);
+          else if (data.awaiting_input || data.expect_input) renderTabInput(event);
+          else if (data.message?.includes("Enter the session ID")) renderSessionInput(event, choice);
+          return;
+        }
+        if (data.status === "success") {
+          if (data.loop_sessions && data.loop_sessions.length > 0) {
+            log(`Loop sessions: ${data.loop_sessions.join(", ")}`, "success");
+            createMiniTerminals(data.loop_sessions);
+            return;
+          }
+          if (data.data && !Array.isArray(data.data)) {
+            log(`Result for ${data.session_id || ""}:`, "info");
+            logJSON(data.data, "success");
+            return;
+          }
+          if (data.data && Array.isArray(data.data)) {
+            log(`Scraped ${data.data.length} items from ${data.session_id || ""}:`, "info");
+            data.data.forEach(item => log(`  • ${item}`, "success"));
+            return;
+          }
+          logJSON(data, "success");
+          return;
+        }
+        logJSON(data, "error");
+      } catch (e) { log(`Error: ${e.message}`, "error"); }
+    }
+
+    function renderChoiceButtons(choices, event) {
+      const row = document.createElement("div");
+      row.className = "inline-ui fade-in";
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.textContent = choice;
+        btn.className = "btn btn-sm btn-blue";
+        btn.onclick = () => {
+          row.remove();
+          if (choice.toLowerCase() === "get product") renderSessionInput(event, choice);
+          else sendTrigger(event, choice);
+        };
+        row.appendChild(btn);
+      });
+      term.appendChild(row);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function renderTabInput(event) {
+      const row = document.createElement("div");
+      row.className = "inline-ui fade-in";
+      const input = document.createElement("input");
+      input.type = "number"; input.min = "1"; input.max = "30"; input.placeholder = "#";
+      const btn = document.createElement("button");
+      btn.textContent = "Open";
+      btn.className = "btn btn-sm btn-green";
+      btn.onclick = () => {
+        const v = input.value.trim();
+        if (!v) return;
+        row.remove();
+        sendTrigger("readA", v);
+      };
+      row.appendChild(input);
+      row.appendChild(btn);
+      term.appendChild(row);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function renderSessionInput(event, choice = null) {
+      const row = document.createElement("div");
+      row.className = "inline-ui fade-in";
+      const prefix = document.createElement("span");
+      prefix.textContent = "AUT";
+      prefix.className = "prefix";
+      const input = document.createElement("input");
+      input.type = "text"; input.maxLength = 3; input.placeholder = "001";
+      input.addEventListener("input", () => {
+        const digits = input.value.trim();
+        if (digits.length === 3 && /^\d+$/.test(digits)) {
+          const sid = `AUT${digits}`;
+          row.remove();
+          log(`> Session: ${sid}`, "dim");
+          if (event === "close_specific") doCloseAction("close_specific", sid);
+          else sendTrigger(event, choice, sid);
+        }
+      });
+      row.appendChild(prefix);
+      row.appendChild(input);
+      term.appendChild(row);
+      term.scrollTop = term.scrollHeight;
+      input.focus();
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       CREATE TABS MODAL
+    ══════════════════════════════════════════════════════════ */
+    function openTabsModal() {
+      document.getElementById("tabsInput").value = "";
+      document.getElementById("tabsModal").classList.add("open");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    async function confirmCreateTabs() {
+      const v = parseInt(document.getElementById("tabsInput").value, 10);
+      if (!v || v < 1 || v > 30) { alert("Enter a number between 1 and 30."); return; }
+      closeModal("tabsModal");
+      log(`> Creating ${v} Chrome profiles...`, "info");
+      try {
+        const data = await post("/trigger", { command: "create_tabs", choice: null, session_id: v });
+        applySessionData(data);
+        logJSON(data, data.status === "success" ? "success" : "error");
+      } catch (e) { log(`Error: ${e.message}`, "error"); }
+    }
+
+    document.getElementById("tabsModal").addEventListener("click", e => {
+      if (e.target === e.currentTarget) closeModal("tabsModal");
+    });
+
+    /* ══════════════════════════════════════════════════════════
+       MINI TERMINALS
+    ══════════════════════════════════════════════════════════ */
+    function createMiniTerminals(sessionList) {
+      const container = document.getElementById("miniTerminals");
+      container.innerHTML = "";
+      document.getElementById("loopBar").style.display = "flex";
+
+      sessionList.forEach(sid => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "mini-terminal fade-in";
+        wrapper.id = `mini_${sid}`;
+
+        const header = document.createElement("div");
+        header.className = "mini-header";
+
+        const label = document.createElement("span");
+        label.className = "mini-session";
+        label.textContent = sid;
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.className = "mini-checkbox";
+        chk.id = `chk_${sid}`;
+        chk.title = "Select for Boost / Relay";
+
+        const controls = document.createElement("div");
+        controls.className = "mini-controls";
+
+        const sBtn = document.createElement("button");
+        sBtn.textContent = "▶";
+        sBtn.className = "btn btn-green btn-sm";
+        sBtn.onclick = () => startMiniPolling(sid);
+
+        const xBtn = document.createElement("button");
+        xBtn.textContent = "■";
+        xBtn.className = "btn btn-red btn-sm";
+        xBtn.onclick = () => stopMiniPolling(sid);
+
+        controls.appendChild(sBtn);
+        controls.appendChild(xBtn);
+        header.appendChild(chk);
+        header.appendChild(label);
+        header.appendChild(controls);
+
+        const logBox = document.createElement("div");
+        logBox.className = "mini-log";
+        logBox.id = `mlog_${sid}`;
+        logBox.textContent = `[${sid}] Ready.`;
+
+        wrapper.appendChild(header);
+        wrapper.appendChild(logBox);
+        container.appendChild(wrapper);
+      });
+    }
+
+    function removeAllMiniTerminals() {
+      Object.keys(miniPollers).forEach(k => { clearInterval(miniPollers[k]); delete miniPollers[k]; });
+      document.getElementById("miniTerminals").innerHTML = "";
+      document.getElementById("loopBar").style.display = "none";
+    }
+
+    function updateBoostBtn() {
+      const btn = document.getElementById("syncBoostBtn");
+      if (btn) btn.disabled = Object.keys(miniPollers).length === 0;
+    }
+
+    async function startMiniPolling(sid) {
+      if (miniPollers[sid]) { appendMiniLog(sid, "Already running."); return; }
+      try {
+        await post("/loop_start", { session_id: sid });
+        appendMiniLog(sid, "Loop started...");
+      } catch (e) { appendMiniLog(sid, `Error: ${e.message}`); return; }
+
+      updateBoostBtn();
+      miniPollers[sid] = setInterval(async () => {
+        try {
+          const data = await post("/loop_log", { session_id: sid });
+          if (data?.last_line) appendMiniLog(sid, data.last_line);
+        } catch (e) { appendMiniLog(sid, `Poll error: ${e.message}`); }
+      }, 700);
+    }
+
+    function stopMiniPolling(sid) {
+      clearInterval(miniPollers[sid]);
+      delete miniPollers[sid];
+      post("/loop_stop", { session_id: sid }).catch(() => {});
+      appendMiniLog(sid, "Loop stopped.");
+      updateBoostBtn();
+    }
+
+    function startAllLoops() {
+      document.querySelectorAll(".mini-session").forEach(el => startMiniPolling(el.textContent.trim()));
+      log("▶ Started all loops.", "info");
+    }
+
+    function stopAllLoops() {
+      document.querySelectorAll(".mini-session").forEach(el => stopMiniPolling(el.textContent.trim()));
+      log("■ Stopped all loops.", "info");
+    }
+
+    function appendMiniLog(sid, msg) {
+      const el = document.getElementById(`mlog_${sid}`);
+      if (!el) return;
+      const t = new Date().toLocaleTimeString();
+      el.textContent += `\n[${t}] ${msg}`;
+      const lines = el.textContent.split("\n");
+      if (lines.length > 150) el.textContent = lines.slice(-120).join("\n");
+      el.scrollTop = el.scrollHeight;
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       SYNCBOOST v2
+    ══════════════════════════════════════════════════════════ */
+    async function triggerSyncBoost() {
+      const btn = document.getElementById("syncBoostBtn");
+      if (btn.disabled) return;
+
+      const checked = [];
+      document.querySelectorAll(".mini-checkbox:checked").forEach(chk => {
+        const sid = chk.id.replace("chk_", "");
+        if (miniPollers[sid]) checked.push(sid);
+      });
+      const targets = checked.length > 0 ? checked : Object.keys(miniPollers);
+      if (!targets.length) { log("⚡ No running loops to boost.", "error"); return; }
+
+      log(`⚡ Boosting: ${targets.join(", ")}`, "info");
+
+      try {
+        const data = await post("/sync_boost", { session_ids: targets });
+        if (data.status !== "success") { log(`✗ ${data.message}`, "error"); return; }
+
+        btn.disabled = true;
+        btn.textContent = "🔥 Active";
+
+        const countEl = document.getElementById("boostCountdown");
+        const BOOST_SEC = data.duration || 8;
+        let remaining = BOOST_SEC;
+
+        countEl.textContent = remaining + "s";
+        countEl.classList.add("active");
+
+        if (boostTimer) clearInterval(boostTimer);
+        boostTimer = setInterval(() => {
+          remaining--;
+          if (remaining <= 0) {
+            clearInterval(boostTimer);
+            boostTimer = null;
+            countEl.textContent = "";
+            countEl.classList.remove("active");
+            btn.textContent = "⚡ Boost";
+            updateBoostBtn();
+            log("✓ Boost ended — normal pace.", "success");
+          } else {
+            countEl.textContent = remaining + "s";
+          }
+        }, 1000);
+
+      } catch (e) {
+        log("Boost error: " + e.message, "error");
+        btn.textContent = "⚡ Boost";
+        updateBoostBtn();
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       RELAY — ON / OFF TOGGLE
+    ══════════════════════════════════════════════════════════ */
+    let relayActive = false;
+
+    function toggleRelay() {
+      if (relayActive) {
+        // Currently ON → turn it OFF
+        doRelayOff();
+      } else {
+        // Currently OFF → open settings modal to turn ON
+        document.getElementById("relayModal").classList.add("open");
+      }
+    }
+
+    document.getElementById("relayModal").addEventListener("click", e => {
+      if (e.target === e.currentTarget) closeModal("relayModal");
+    });
+
+    // Friendly pattern labels for the terminal log
+    const patternLabels = {
+      round_robin: "One by One",
+      cascade: "Wave",
+      burst: "All at Once",
+    };
+
+    async function confirmRelayOn() {
+      const pattern = document.getElementById("relayPattern").value;
+      const interval = parseInt(document.getElementById("relayInterval").value, 10) || 200;
+      const cycles = parseInt(document.getElementById("relayCycles").value, 10) || 0;
+
+      // Get checked sessions or all available
+      const checked = [];
+      document.querySelectorAll(".mini-checkbox:checked").forEach(chk => {
+        checked.push(chk.id.replace("chk_", ""));
+      });
+      const targets = checked.length > 0
+        ? checked
+        : Array.from(document.querySelectorAll(".mini-session")).map(el => el.textContent.trim());
+
+      if (!targets.length) {
+        log("↻ Relay: no sessions available.", "error");
+        closeModal("relayModal");
+        return;
+      }
+
+      closeModal("relayModal");
+      const label = patternLabels[pattern] || pattern;
+      log(`↻ Relay ON — ${label} on ${targets.join(", ")} (${cycles || '∞'} cycles, ${interval}ms)`, "info");
+
+      try {
+        const data = await post("/relay_start", {
+          session_ids: targets,
+          pattern,
+          interval_ms: interval,
+          repeat: cycles,
+          delay_ms: Math.round(interval * 0.5),
+        });
+        if (data.status === "success") {
+          relayActive = true;
+          updateRelayBtn();
+          log(`✓ ${data.message}`, "success");
+        } else {
+          log(`✗ ${data.message}`, "error");
+        }
+      } catch (e) { log(`Relay error: ${e.message}`, "error"); }
+    }
+
+    async function doRelayOff() {
+      log("↻ Turning Relay OFF...", "info");
+      try {
+        const data = await post("/relay_stop");
+        relayActive = false;
+        updateRelayBtn();
+        log(data.status === "success" ? `✓ ${data.message}` : `✗ ${data.message}`,
+            data.status === "success" ? "success" : "error");
+      } catch (e) {
+        log(`Error: ${e.message}`, "error");
+        relayActive = false;
+        updateRelayBtn();
+      }
+    }
+
+    function updateRelayBtn() {
+      const btn = document.getElementById("relayBtn");
+      const badge = document.getElementById("relayBadge");
+      if (relayActive) {
+        btn.textContent = "■ Relay OFF";
+        btn.className = "btn btn-red btn-sm";
+        badge.classList.add("active");
+      } else {
+        btn.textContent = "↻ Relay ON";
+        btn.className = "btn btn-purple btn-sm";
+        badge.classList.remove("active");
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       INIT
+    ══════════════════════════════════════════════════════════ */
+    syncButtons();
+    log("⚡ VeR3 ready. Waiting for commands...", "dim");
+  </script>
+</body>
+</html>

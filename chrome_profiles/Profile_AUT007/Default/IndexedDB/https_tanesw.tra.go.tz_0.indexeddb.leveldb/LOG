@@ -1,0 +1,15 @@
+2026/05/07-11:07:43.768 6dfe Reusing MANIFEST /Users/chriss/BID/VeR2-main copy/chrome_profiles/Profile_AUT007/Default/IndexedDB/https_tanesw.tra.go.tz_0.indexeddb.leveldb/MANIFEST-000001
+2026/05/07-11:07:43.770 6dfe Recovering log #4
+2026/05/07-11:07:43.772 6dfe Reusing old log /Users/chriss/BID/VeR2-main copy/chrome_profiles/Profile_AUT007/Default/IndexedDB/https_tanesw.tra.go.tz_0.indexeddb.leveldb/000004.log 
+2026/05/07-11:07:47.353 6dff Level-0 table #8: started
+2026/05/07-11:07:47.358 6dff Level-0 table #8: 531043 bytes OK
+2026/05/07-11:07:47.361 6dff Delete type=0 #4
+2026/05/07-11:07:47.363 6dff Manual compaction at level-0 from (begin) .. (end); will stop at (end)
+2026/05/07-11:07:47.364 6dff Manual compaction at level-1 from (begin) .. (end); will stop at '\x00\x02\x02\x02\x01\x09\x00w\x00r\x00h\x00s\x00C\x00d\x00;\x00e\x00n' @ 443 : 1
+2026/05/07-11:07:47.364 6dff Compacting 1@1 + 1@2 files
+2026/05/07-11:07:47.368 6dff Generated table #9@1: 74 keys, 70182 bytes
+2026/05/07-11:07:47.368 6dff Compacted 1@1 + 1@2 files => 70182 bytes
+2026/05/07-11:07:47.369 6dff compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/05/07-11:07:47.369 6dff Delete type=2 #5
+2026/05/07-11:07:47.369 6dff Delete type=2 #8
+2026/05/07-11:07:47.370 6dff Manual compaction at level-1 from '\x00\x02\x02\x02\x01\x09\x00w\x00r\x00h\x00s\x00C\x00d\x00;\x00e\x00n' @ 443 : 1 .. (end); will stop at (end)

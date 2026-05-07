@@ -1,0 +1,14 @@
+2026/05/07-10:03:23.152 292645 Reusing MANIFEST /Users/chriss/BID/VeR2-main copy/chrome_profiles/Profile_AUT005/Default/Session Storage/MANIFEST-000001
+2026/05/07-10:03:23.152 292645 Recovering log #19
+2026/05/07-10:03:23.154 292645 Level-0 table #22: started
+2026/05/07-10:03:23.158 292645 Level-0 table #22: 18494 bytes OK
+2026/05/07-10:03:23.161 292645 Delete type=0 #19
+2026/05/07-10:03:23.161 292642 Compacting 4@0 + 1@1 files
+2026/05/07-10:03:23.164 292642 Generated table #24@0: 8 keys, 14957 bytes
+2026/05/07-10:03:23.164 292642 Compacted 4@0 + 1@1 files => 14957 bytes
+2026/05/07-10:03:23.165 292642 compacted to: files[ 0 1 0 0 0 0 0 ]
+2026/05/07-10:03:23.165 292642 Delete type=2 #15
+2026/05/07-10:03:23.165 292642 Delete type=2 #17
+2026/05/07-10:03:23.165 292642 Delete type=2 #13
+2026/05/07-10:03:23.165 292642 Delete type=2 #20
+2026/05/07-10:03:23.165 292642 Delete type=2 #22
